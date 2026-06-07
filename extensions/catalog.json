@@ -3,6 +3,20 @@
   "updated_at": "2026-06-05T00:00:00Z",
   "catalog_url": "https://raw.githubusercontent.com/github/spec-kit/main/extensions/catalog.json",
   "extensions": {
+    "feature-dir": {
+      "name": "Feature Directory Workflow",
+      "id": "feature-dir",
+      "version": "0.0.1",
+      "description": "nothing yet",
+      "author" : "...",
+      "repository": "https://github.com/github/spec-kit",
+      "bundled": true,
+      "tags": [
+        "feature", 
+        "workflow",
+        "core"
+      ]
+    },
     "agent-context": {
       "name": "Coding Agent Context",
       "id": "agent-context",
