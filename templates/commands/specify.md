@@ -76,21 +76,15 @@ Given that feature description, do this:
 
    If the user explicitly provided `GIT_BRANCH_NAME`, pass it through to the hook so the branch script uses the exact value as the branch name (bypassing all prefix/suffix generation).
 
-3. **Create the spec feature directory**:
+3. **Create the spec feature directory** (mandatory, via hook):
 
-   Specs live under the default `specs/` directory unless the user explicitly provides `SPECIFY_FEATURE_DIRECTORY`.
+   If a `before_specify` hook ran successfully in the Pre-Execution Checks above, it will have created a feature directory and output JSON containing `SPECIFY_FEATURE_DIRECTORY`. Note these value for reference.
 
-   **Resolution order for `SPECIFY_FEATURE_DIRECTORY`**:
-   1. If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY` (e.g., via environment variable, argument, or configuration), use it as-is
-   2. Otherwise, auto-generate it under `specs/`:
-      - Check `.specify/init-options.json` for `branch_numbering`
-      - If `"timestamp"`: prefix is `YYYYMMDD-HHMMSS` (current timestamp)
-      - If `"sequential"` or absent: prefix is `NNN` (next available 3-digit number after scanning existing directories in `specs/`)
-      - Construct the directory name: `<prefix>-<short-name>` (e.g., `003-user-auth` or `20260319-143022-user-auth`)
-      - Set `SPECIFY_FEATURE_DIRECTORY` to `specs/<directory-name>`
+   If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY`, pass it through to the hook so the feature directory script uses the exact value as the branch name (bypassing all prefix/suffix generation).
 
-   **Create the directory and spec file**:
-   - `mkdir -p SPECIFY_FEATURE_DIRECTORY`
+   If there is no value set for `SPECIFY_FEATURE_DIRECTORY`- either from user input or the hook. Fail with the message "Feature directory hook is missing or SPECIFY_FEATURE_DIRECTORY was not specified". **DO NOT CONTINUE**
+
+   **Create the feature json and spec file**:
    - Resolve the active `spec-template` through the Spec Kit preset/template resolution stack (equivalent to `specify preset resolve spec-template`)
    - Copy the resolved `spec-template` file to `SPECIFY_FEATURE_DIRECTORY/spec.md` as the starting point
    - Set `SPEC_FILE` to `SPECIFY_FEATURE_DIRECTORY/spec.md`
@@ -106,7 +100,8 @@ Given that feature description, do this:
    **IMPORTANT**:
    - You must only create one feature per `__SPECKIT_COMMAND_SPECIFY__` invocation
    - The spec directory name and the git branch name are independent — they may be the same but that is the user's choice
-   - The spec directory and file are always created by this command, never by the hook
+   - The spec directory is always created by the hook.
+   - The spec file are always created by this command, never by the hook
 
 4. Load the resolved active `spec-template` file to understand required sections.
 
