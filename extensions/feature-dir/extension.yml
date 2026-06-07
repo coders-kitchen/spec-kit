@@ -1,0 +1,39 @@
+schema_version: "1.0"
+
+extension:
+  id: git
+  name: "Feature Directory Workflow"
+  version: "1.0.0"
+  description: "Feature directory creation and numbering (sequential/timestamp)"
+  author: spec-kit-core
+  repository: https://github.com/github/spec-kit
+  license: MIT
+
+requires:
+  speckit_version: ">=0.2.0"
+
+provides:
+  commands:
+    - name: speckit.feature-dir
+      file: commands/speckit.feature-dir.md
+      description: "Create a feature directory with sequential or timestamp numbering"
+
+  config:
+    - name: "feature-dir-config.yml"
+      template: "config-template.yml"
+      description: "Feature directory configuration"
+      required: false
+
+hooks:
+  before_specify:
+    command: speckit.feature-dir
+    optional: false
+    description: "Create feature directory before specification"
+
+tags:
+  - "feature"
+  - "workflow"
+
+config:
+  defaults:
+    branch_numbering: sequential
