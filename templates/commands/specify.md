@@ -82,20 +82,23 @@ Given that feature description, do this:
 
    If the user explicitly provided `SPECIFY_FEATURE_DIRECTORY`, pass it through to the hook so the feature directory script uses the exact value as the branch name (bypassing all prefix/suffix generation).
 
-   If there is no value set for `SPECIFY_FEATURE_DIRECTORY`- either from user input or the hook. Fail with the message "Feature directory hook is missing or SPECIFY_FEATURE_DIRECTORY was not specified". **DO NOT CONTINUE**
+   If no `before_specify` hook ran successfully that created a feature directory **STOP** immediately and respond with the message `ERROR: Feature directory hook is missing`. Do **NEVER** infer the directory from any other sources, such as the `GIT_BRANCH_NAME` or `BRANCH_NAME` or any scripts.
 
-   **Create the feature json and spec file**:
-   - Resolve the active `spec-template` through the Spec Kit preset/template resolution stack (equivalent to `specify preset resolve spec-template`)
-   - Copy the resolved `spec-template` file to `SPECIFY_FEATURE_DIRECTORY/spec.md` as the starting point
-   - Set `SPEC_FILE` to `SPECIFY_FEATURE_DIRECTORY/spec.md`
-   - Persist the resolved path to `.specify/feature.json`:
-     ```json
-     {
-       "feature_directory": "<resolved feature dir>"
-     }
-     ```
-     Write the actual resolved directory path value (for example, `specs/003-user-auth`), not the literal string `SPECIFY_FEATURE_DIRECTORY`.
-     This allows downstream commands (`__SPECKIT_COMMAND_PLAN__`, `__SPECKIT_COMMAND_TASKS__`, etc.) to locate the feature directory without relying on git branch name conventions.
+4.  **Create the feature json and spec file**:
+   
+   Follow these steps to create the spec file and feature json:
+
+   1. Resolve the active `spec-template` through the Spec Kit preset/template resolution stack (equivalent to `specify preset resolve spec-template`)
+   2. Copy the resolved `spec-template` file to `SPECIFY_FEATURE_DIRECTORY/spec.md` as the starting point
+   3. Set `SPEC_FILE` to `SPECIFY_FEATURE_DIRECTORY/spec.md`
+   4. Persist the resolved path to `.specify/feature.json`:
+      ```json
+      {
+        "feature_directory": "<resolved feature dir>"
+      }
+      ```
+      Write the actual resolved directory path value (for example, `specs/003-user-auth`), not the literal string `SPECIFY_FEATURE_DIRECTORY`.
+      This allows downstream commands (`/speckit-plan`, `/speckit-tasks`, etc.) to locate the feature directory without relying on git branch name conventions.
 
    **IMPORTANT**:
    - You must only create one feature per `__SPECKIT_COMMAND_SPECIFY__` invocation
@@ -103,11 +106,11 @@ Given that feature description, do this:
    - The spec directory is always created by the hook.
    - The spec file are always created by this command, never by the hook
 
-4. Load the resolved active `spec-template` file to understand required sections.
+5. Load the resolved active `spec-template` file to understand required sections.
 
-5. **IF EXISTS**: Load `/memory/constitution.md` for project principles and governance constraints.
+6. **IF EXISTS**: Load `/memory/constitution.md` for project principles and governance constraints.
 
-6. Follow this execution flow:
+7. Follow this execution flow:
     1. Parse user description from arguments
        If empty: ERROR "No feature description provided"
     2. Extract key concepts from description
@@ -132,9 +135,9 @@ Given that feature description, do this:
     7. Identify Key Entities (if data involved)
     8. Return: SUCCESS (spec ready for planning)
 
-6. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
+8. Write the specification to SPEC_FILE using the template structure, replacing placeholders with concrete details derived from the feature description (arguments) while preserving section order and headings.
 
-7. **Specification Quality Validation**: After writing the initial spec, validate it against quality criteria:
+9. **Specification Quality Validation**: After writing the initial spec, validate it against quality criteria:
 
    a. **Create Spec Quality Checklist**: Generate a checklist file at `SPECIFY_FEATURE_DIRECTORY/checklists/requirements.md` using the checklist template structure with these validation items:
 
